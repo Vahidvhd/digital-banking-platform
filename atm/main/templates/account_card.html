@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="card-page">
+
+    <div class="card-container" id="cardContainer">
+
+        <div class="card-inner">
+
+            <!-- FRONT -->
+            <div class="card-front">
+
+                <img
+                    src="{% static 'main/images/card-front.png' %}"
+                    alt=""
+                >
+
+                <div class="front-card-number">
+                    {{ account.card_number|slice:"0:4" }} {{ account.card_number|slice:"4:8" }} {{ account.card_number|slice:"8:12" }} {{ account.card_number|slice:"12:16" }}
+                </div>
+
+                <div class="front-account-number">
+                    {{ account.account_number }}
+                </div>
+
+                <div class="front-cardholder">
+                    {{ user.first_name }} {{ user.last_name }}
+                </div>
+
+            </div>
+
+            <!-- BACK -->
+            <div class="card-back">
+
+                <img
+                    src="{% static 'main/images/card-back.png' %}"
+                    alt=""
+                >
+
+                <div class="back-card-number">
+                    {{ account.card_number|slice:"0:4" }} {{ account.card_number|slice:"4:8" }} {{ account.card_number|slice:"8:12" }} {{ account.card_number|slice:"12:16" }}
+                </div>
+
+                <div class="back-expiry">
+                    {{ account.expiry_date }}
+                </div>
+
+                <div class="back-account-number">
+                    {{ account.account_number }}
+                </div>
+
+                <div class="back-cvv">
+                    {{ account.cvv }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <button onclick="flipCard()" id="flipBtn">
+        Show Card Detail
+    </button>
+
+    <a href="{% url 'home' %}">
+        <button class="back-home-btn">
+            Back To Home
+        </button>
+    </a>
+
+</div>
+
+<script>
+    function flipCard() {
+        const card = document.getElementById("cardContainer");
+        const button = document.getElementById("flipBtn");
+
+        card.classList.toggle("flipped");
+
+        if (card.classList.contains("flipped")) {
+            button.innerText = "Hide Card Detail";
+        } else {
+            button.innerText = "Show Card Detail";
+        }
+    }
+</script>
+
+{% endblock content %}

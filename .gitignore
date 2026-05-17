@@ -1,0 +1,33 @@
+# Virtual environments
+.venv/
+atm/.venv/
+venv/
+env/
+
+# Secret files
+.env
+atm/.env
+*.env
+
+# Database
+db.sqlite3
+atm/db.sqlite3
+*.sqlite3
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Django collected static files
+staticfiles/
+atm/staticfiles/
+
+# macOS junk
+.DS_Store
+__MACOSX/
+
+# IDE/editor
+.vscode/
+.idea/

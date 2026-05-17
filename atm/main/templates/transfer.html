@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="form-card transfer-card">
+
+    <h1>Transfer</h1>
+
+    <div class="current-balance-card">
+        <span>Current Balance</span>
+        <strong>£{{ account.balance }}</strong>
+    </div>
+
+        {% if error %}
+        <div class="error-notification">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if success %}
+        <div class="success-notification">
+            Transfer was successful.<br>
+            Transaction ID: {{ transaction_id }}<br>
+            Returning home in <span id="countdown">3</span> seconds...
+        </div>
+
+        <script>
+            let seconds = 3;
+            const countdown = document.getElementById("countdown");
+
+            const timer = setInterval(function () {
+                seconds--;
+                countdown.innerText = seconds;
+
+                if (seconds === 0) {
+                    clearInterval(timer);
+                    window.location.href = "{% url 'home' %}";
+                }
+            }, 1000);
+        </script>
+    {% endif %}
+
+    <div class="transfer-tabs">
+        <button type="button" class="transfer-tab-btn active" onclick="showForm('id', this)">
+            Send With ID
+        </button>
+
+        <button type="button" class="transfer-tab-btn" onclick="showForm('card', this)">
+            Send With Card Number
+        </button>
+
+        <button type="button" class="transfer-tab-btn" onclick="showForm('account', this)">
+            Send With Account Number
+        </button>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <input type="hidden" name="transfer_type" id="transferType" value="id">
+
+        <p class="transfer-description" id="transferDescription">
+            Enter receiver username and full name to send money.
+        </p>
+
+        <div id="idFields">
+            <input
+                type="text"
+                name="username"
+                placeholder="Username"
+            >
+        </div>
+
+        <div id="cardFields" class="hidden">
+            <input
+                type="text"
+                name="card_number"
+                placeholder="Card Number"
+                maxlength="16"
+            >
+        </div>
+
+        <div id="accountFields" class="hidden">
+            <input
+                type="text"
+                name="account_number"
+                placeholder="Account Number"
+                maxlength="12"
+            >
+        </div>
+
+        <input
+            type="text"
+            name="full_name"
+            placeholder="Full Name"
+            required
+        >
+
+        <input
+            type="number"
+            name="amount"
+            placeholder="Enter Amount"
+            min="0"
+            step="0.01"
+            required
+        >
+
+        <button type="submit">
+            Transfer
+        </button>
+    </form>
+
+    <p>
+        <a href="{% url 'home' %}">
+            Back to Home
+        </a>
+    </p>
+
+
+
+</div>
+
+<script>
+    function showForm(type, button) {
+        document.getElementById("transferType").value = type;
+
+        document.getElementById("idFields").classList.add("hidden");
+        document.getElementById("cardFields").classList.add("hidden");
+        document.getElementById("accountFields").classList.add("hidden");
+
+        document.getElementById(type + "Fields").classList.remove("hidden");
+
+        const description = document.getElementById("transferDescription");
+
+        if (type === "id") {
+            description.innerText = "Enter receiver username and full name to send money.";
+        } else if (type === "card") {
+            description.innerText = "Enter receiver card number and full name to send money.";
+        } else {
+            description.innerText = "Enter receiver account number and full name to send money.";
+        }
+
+        const buttons = document.querySelectorAll(".transfer-tab-btn");
+
+        buttons.forEach(function(btn) {
+            btn.classList.remove("active");
+        });
+
+        button.classList.add("active");
+    }
+</script>
+
+{% endblock content %}

@@ -1,0 +1,378 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>ATM</title>
+
+    <link rel="stylesheet" href="{% static 'main/css/style.css' %}">
+</head>
+<body>
+
+<header>
+    <a href="{% url 'home' %}" class="site-logo">
+        <img src="{% static 'main/images/logo.png' %}" alt="ATM Logo">
+    </a>
+
+    <div class="burger-wrapper">
+
+        <button class="burger-btn" onclick="toggleBurgerMenu(event)">
+            ☰
+        </button>
+
+        <div class="burger-menu" id="burgerMenu">
+            <a href="{% url 'account_card' %}">Account & Card Details ›</a>
+            <a href="{% url 'deposit' %}">Deposit ›</a>
+            <a href="{% url 'withdraw' %}">Withdraw ›</a>
+            <a href="{% url 'transfer' %}">Transfer ›</a>
+            <a href="{% url 'transaction_history' %}">Transaction History ›</a>
+        </div>
+
+    </div>
+
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+
+        {% if user.is_authenticated %}
+
+            <span>Welcome {{ user.username }}</span>
+
+            <a href="{% url 'logout' %}" onclick="sessionStorage.clear();">
+                <button>Logout</button>
+            </a>
+
+        {% else %}
+
+            <a href="{% url 'signup' %}">
+                <button>Sign Up</button>
+            </a>
+
+            <a href="{% url 'login' %}">
+                <button>Log In</button>
+            </a>
+
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    {% block content %}
+    {% endblock content %}
+</main>
+
+<button id="chatbot-toggle">💬</button>
+
+<div id="chatbot-box">
+    <div id="chatbot-header">
+        <span>ATM Assistant</span>
+        <button onclick="toggleChatbot()">×</button>
+    </div>
+
+    <div id="chatbot-messages">
+        <div class="bot-message">
+            Choose language
+            <br><br>
+            <button onclick="selectChatLanguage('en')">English</button>
+            <button onclick="selectChatLanguage('fa')">فارسی</button>
+        </div>
+    </div>
+
+    <div id="chatbot-input-area">
+        <input id="chatbot-input" type="text" placeholder="Type your message..." disabled>
+        <button onclick="sendChatMessage()" id="chatbot-send" disabled>Send</button>
+    </div>
+</div>
+
+<script>
+    function toggleBurgerMenu(event) {
+        event.stopPropagation();
+
+        const menu = document.getElementById("burgerMenu");
+        menu.classList.toggle("show-burger-menu");
+    }
+
+    document.addEventListener("click", function () {
+        const menu = document.getElementById("burgerMenu");
+
+        if (menu) {
+            menu.classList.remove("show-burger-menu");
+        }
+    });
+
+    document.getElementById("burgerMenu").addEventListener("click", function (event) {
+        event.stopPropagation();
+    });
+
+    const revealItems = document.querySelectorAll(".reveal-section, .reveal-card");
+
+    const revealObserver = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("show");
+            }
+        });
+    }, {
+        threshold: 0.2
+    });
+
+    revealItems.forEach(function(item) {
+        revealObserver.observe(item);
+    });
+
+    let selectedChatLanguage = null;
+    const currentChatUser = "{% if user.is_authenticated %}{{ user.username }}{% else %}guest{% endif %}";
+    const isLoggedIn = {% if user.is_authenticated %}true{% else %}false{% endif %};
+    const chatHistoryKey = "atm_chat_history_" + currentChatUser;
+    const chatLanguageKey = "atm_chat_language_" + currentChatUser;
+
+    document.getElementById("chatbot-toggle").addEventListener("click", toggleChatbot);
+
+    function toggleChatbot() {
+        const box = document.getElementById("chatbot-box");
+        const toggle = document.getElementById("chatbot-toggle");
+        const messages = document.getElementById("chatbot-messages");
+
+        box.style.display = box.style.display === "flex" ? "none" : "flex";
+
+        toggle.classList.add("chatbot-seen");
+
+        if (box.style.display === "flex") {
+            setTimeout(function () {
+                messages.scrollTop = messages.scrollHeight;
+            }, 100);
+        }
+    }
+
+    function selectChatLanguage(language) {
+        selectedChatLanguage = language;
+
+        document.getElementById("chatbot-input").disabled = false;
+        document.getElementById("chatbot-send").disabled = false;
+
+        if (language === "fa") {
+            {% if user.is_authenticated %}
+                addBotMessage('سلام <span class="ltr-name">{{ user.username }}</span>، خوش آمدید. این یک پروژه تمرینی از بوت کمپ مکتب شریف است.<br><br>سلام، من ربات راهنمای سایت هستم. چطور می‌توانم کمکتان کنم؟<br><br>برای ارتباط مستقیم با اپراتور، عبارت «گفتگو با اپراتور» را بنویسید.', 'fa');
+            {% else %}
+                addBotMessage('سلام، خوش آمدید. این یک پروژه تمرینی از بوت کمپ مکتب شریف است.<br><br>سلام، من ربات راهنمای سایت هستم. لطفاً اسمتان را بگویید.<br><br>برای ارتباط مستقیم با اپراتور، عبارت «گفتگو با اپراتور» را بنویسید.', 'fa');
+            {% endif %}
+
+            document.getElementById("chatbot-input").placeholder = "پیام خود را بنویسید...";
+            document.getElementById("chatbot-send").innerText = "ارسال";
+
+        } else {
+            {% if user.is_authenticated %}
+                addBotMessage('Hello {{ user.username }}, welcome. This is a practice project from the Maktab Sharif Bootcamp.<br><br>Hello, I am the website guide bot. How can I help you?<br><br>For direct contact with an operator, type “live agent”.', 'en');
+            {% else %}
+                addBotMessage('Hello, welcome. This is a practice project from the Maktab Sharif Bootcamp.<br><br>Hello, I am the website guide bot. Please tell me your name.<br><br>For direct contact with an operator, type “live agent”.', 'en');
+            {% endif %}
+
+            document.getElementById("chatbot-input").placeholder = "Type your message...";
+            document.getElementById("chatbot-send").innerText = "Send";
+        }
+    }
+
+    function addBotMessage(text, language = selectedChatLanguage, save = true) {
+        const messages = document.getElementById("chatbot-messages");
+        const dirClass = language === "fa" ? "rtl-message" : "ltr-message";
+
+        const messageDiv = document.createElement("div");
+        messageDiv.className = `bot-message ${dirClass}`;
+        messages.appendChild(messageDiv);
+
+        if (!save) {
+            messageDiv.innerHTML = text;
+            messages.scrollTop = messages.scrollHeight;
+            return;
+        }
+
+        let index = 0;
+
+        function typeCharacter() {
+            if (index < text.length) {
+                messageDiv.innerHTML = text.substring(0, index + 1);
+                index++;
+                messages.scrollTop = messages.scrollHeight;
+                setTimeout(typeCharacter, 18);
+            } else {
+                saveChatMessage("bot", text, language);
+            }
+        }
+
+        typeCharacter();
+    }
+
+    function addUserMessage(text, save = true) {
+        const messages = document.getElementById("chatbot-messages");
+
+        messages.innerHTML += `<div class="user-message">${text}</div>`;
+        messages.scrollTop = messages.scrollHeight;
+
+        if (save) {
+            saveChatMessage("user", text, selectedChatLanguage);
+        }
+    }
+
+
+
+    function saveChatMessage(sender, text, language) {
+        if (!isLoggedIn) {
+            return;
+        }
+
+        const chatHistory = JSON.parse(sessionStorage.getItem(chatHistoryKey)) || [];
+
+        chatHistory.push({
+            sender: sender,
+            text: text,
+            language: language
+        });
+
+        sessionStorage.setItem(chatHistoryKey, JSON.stringify(chatHistory));
+        sessionStorage.setItem(chatLanguageKey, selectedChatLanguage);
+    }
+
+
+
+
+
+
+    function loadChatHistory() {
+        if (!isLoggedIn) {
+            sessionStorage.removeItem("atm_chat_history_guest");
+            sessionStorage.removeItem("atm_chat_language_guest");
+            return;
+        }
+
+        const chatHistory = JSON.parse(sessionStorage.getItem(chatHistoryKey)) || [];
+        const savedLanguage = sessionStorage.getItem(chatLanguageKey);
+
+        if (savedLanguage) {
+            selectedChatLanguage = savedLanguage;
+            document.getElementById("chatbot-input").disabled = false;
+            document.getElementById("chatbot-send").disabled = false;
+        }
+
+        if (chatHistory.length > 0 && savedLanguage) {
+            const messages = document.getElementById("chatbot-messages");
+            messages.innerHTML = "";
+
+            chatHistory.forEach(function(item) {
+                if (item.sender === "bot") {
+                    const dirClass = item.language === "fa" ? "rtl-message" : "ltr-message";
+                    messages.innerHTML += `<div class="bot-message ${dirClass}">${item.text}</div>`;
+                } else {
+                    messages.innerHTML += `<div class="user-message">${item.text}</div>`;
+                }
+            });
+
+            setTimeout(function () {
+                messages.scrollTop = messages.scrollHeight;
+            }, 300);
+        }
+    }
+
+
+
+
+
+
+    function sendChatMessage() {
+        const input = document.getElementById("chatbot-input");
+        const message = input.value.trim();
+
+        if (!message) return;
+
+        const lowerMessage = message.toLowerCase();
+
+        if (
+            lowerMessage.includes("live agent") ||
+            message.includes("گفتگو با اپراتور") ||
+            message.includes("چت با اپراتور") ||
+            message.includes("اپراتور")
+        ) {
+            addUserMessage(message);
+            input.value = "";
+
+            const messages = document.getElementById("chatbot-messages");
+
+            let waitingText;
+            let redirectText;
+            let languageClass;
+
+            if (selectedChatLanguage === "fa") {
+                waitingText = " در حال اتصال به اپراتور، لطفاً صبر کنید";
+                redirectText = "در حال انتقال به گفت‌وگوی مستقیم در بله";
+                languageClass = "rtl-message";
+            } else {
+                waitingText = "Connecting you to a live operator, please wait ";
+                redirectText = "Redirecting you to Bale live chat";
+                languageClass = "ltr-message";
+            }
+
+            const waitingMessage = document.createElement("div");
+            waitingMessage.className = `bot-message ${languageClass}`;
+            waitingMessage.innerText = waitingText;
+            messages.appendChild(waitingMessage);
+            messages.scrollTop = messages.scrollHeight;
+
+            let dots = 0;
+
+            const dotsInterval = setInterval(function () {
+                dots = (dots + 1) % 4;
+                waitingMessage.innerText = waitingText + ".".repeat(dots);
+            }, 700);
+
+            setTimeout(function () {
+                clearInterval(dotsInterval);
+
+                const chatUrl = "https://web.bale.ai/@vahidvhd91";
+
+                addBotMessage(
+                    redirectText + "...<br><br>" +
+                    (selectedChatLanguage === "fa"
+                        ? "در صورتی که صفحه‌ی گفت‌وگو به‌صورت خودکار باز نشد، لطفاً از دکمه‌ی زیر استفاده کنید:"
+                        : "If the chat page does not open automatically, please use the button below:") +
+                    '<br><br><button onclick="window.open(\'' + chatUrl + '\', \'_blank\')"> ' +
+                    (selectedChatLanguage === "fa" ? "ورود به گفت‌وگو" : "Open Chat") +
+                    "</button>",
+                    selectedChatLanguage
+                );
+
+                window.open(chatUrl, "_blank");
+            }, 2500);
+
+            return;
+        }
+
+        addUserMessage(message);
+        input.value = "";
+
+        fetch("{% url 'chatbot_api' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message,
+                language: selectedChatLanguage
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            addBotMessage(data.answer);
+        })
+        .catch(error => {
+            addBotMessage("Error connecting to assistant.");
+        });
+    }
+    loadChatHistory();
+
+    document.getElementById("chatbot-input").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            sendChatMessage();
+        }
+    });
+</script>
+</body>
+</html>

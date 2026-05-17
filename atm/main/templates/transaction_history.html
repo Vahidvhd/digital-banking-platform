@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="history-page">
+
+    <div class="history-card">
+
+        <h1>Transaction History</h1>
+
+        <form method="GET" class="filter-form">
+
+            <div class="filter-grid">
+
+                <div>
+                    <label>From</label>
+
+                    <input
+                        type="date"
+                        name="start_date"
+                        value="{{ start_date }}"
+                    >
+                </div>
+
+                <div>
+                    <label>To</label>
+
+                    <input
+                        type="date"
+                        name="end_date"
+                        value="{{ end_date }}"
+                    >
+                </div>
+
+                <div>
+                    <label>Month</label>
+
+                    <select name="month">
+
+                        <option value="">
+                            All Months
+                        </option>
+
+                        {% for m in months %}
+                            <option
+                                value="{{ m.number }}"
+                                {% if month == m.number|stringformat:"s" %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ m.name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <button type="submit">
+                    Search
+                </button>
+                
+            </div>
+
+
+        </form>
+
+        {% if page_obj %}
+
+            <div class="transaction-list">
+
+                {% for transaction in page_obj %}
+
+                    <div class="transaction-item">
+
+                        <div class="transaction-top">
+
+                            <span class="transaction-type">
+                                {{ transaction.transaction_type|title }}
+                            </span>
+
+                            <span class="transaction-amount">
+                                £{{ transaction.amount }}
+                            </span>
+
+                        </div>
+
+                        <p class="transaction-description">
+                            {{ transaction.description }}
+                        </p>
+
+                        <div class="transaction-bottom">
+
+                            <span>
+                                ID: {{ transaction.transaction_id }}
+                            </span>
+
+                            <span>
+                                {{ transaction.created_at }}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="no-transactions">
+                No transactions found.
+            </div>
+
+        {% endif %}
+
+        <div class="pagination">
+
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}">
+                    Previous
+                </a>
+            {% endif %}
+
+            <span>
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">
+                    Next
+                </a>
+            {% endif %}
+
+        </div>
+
+        <a href="{% url 'home' %}">
+            <button class="back-history-btn">
+                Back To Home
+            </button>
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock content %}

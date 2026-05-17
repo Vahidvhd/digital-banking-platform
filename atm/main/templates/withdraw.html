@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="form-card">
+
+    <h1>Withdraw</h1>
+
+    <div class="current-balance-card">
+        <span>Current Balance</span>
+        <strong>£{{ account.balance }}</strong>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <input
+            type="number"
+            name="amount"
+            placeholder="Enter amount"
+            min="0.01"
+            step="0.01"
+            required
+        >
+
+        <button type="submit">
+            Withdraw
+        </button>
+    </form>
+
+    <p>
+        <a href="{% url 'home' %}">
+            Back to Home
+        </a>
+    </p>
+
+    {% if error %}
+        <div class="error-notification">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if success %}
+        <div class="success-notification">
+            Withdraw was successful. Returning home in <span id="countdown">3</span> seconds...
+        </div>
+
+        <script>
+            let seconds = 3;
+            const countdown = document.getElementById("countdown");
+
+            const timer = setInterval(function () {
+                seconds--;
+                countdown.innerText = seconds;
+
+                if (seconds === 0) {
+                    clearInterval(timer);
+                    window.location.href = "{% url 'home' %}";
+                }
+            }, 1000);
+        </script>
+    {% endif %}
+
+</div>
+
+{% endblock content %}

@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        {% if user.is_authenticated %}
+
+            <h1>Welcome {{ user.username }}</h1>
+
+            <p>
+                Experience secure digital banking with our Django-powered ATM system featuring authentication, balance tracking, deposits, withdrawals, and modern UI design.
+            </p>
+            <div class="balance-box">
+                <h2>Your Balance</h2>
+
+                <div class="balance-row">
+                    <p id="balanceAmount">£{{ account.balance }}</p>
+
+                    <button class="hide-balance-btn" onclick="toggleBalance()">
+                        Hide Balance
+                    </button>
+                </div>
+            </div>
+
+            <script>
+                let balanceVisible = true;
+                const realBalance = "£{{ account.balance }}";
+
+                function toggleBalance() {
+                    const balance = document.getElementById("balanceAmount");
+                    const button = document.querySelector(".hide-balance-btn");
+
+                    balanceVisible = !balanceVisible;
+
+                    if (balanceVisible) {
+                        balance.innerText = realBalance;
+                        button.innerText = "Hide Balance";
+                    } else {
+                        balance.innerText = "XXXX";
+                        button.innerText = "Show Balance";
+                    }
+                }
+            </script>
+
+        {% else %}
+
+            <h1>Welcome</h1>
+
+            <p>
+                Your smart ATM service is just one login away.
+            </p>
+
+            <a href="{% url 'login' %}">
+                <button class="hero-btn">
+                    Log in to your account
+                </button>
+            </a>
+
+            <button class="signup-link hero-btn">
+                <a href="{% url 'signup' %}">
+                    Start Your Journey With Us
+                </a>
+            </button>
+
+        {% endif %}
+
+    </div>
+
+    <div class="floating-card-hero">
+        <div class="floating-card-inner">
+            <img
+                class="floating-card-front"
+                src="{% static 'main/images/card-front.png' %}"
+                alt="Bank Card Front"
+            >
+            <div class="floating-card-edge"></div>
+            <img
+                class="floating-card-back"
+                src="{% static 'main/images/card-back.png' %}"
+                alt="Bank Card Back"
+            >
+        </div>
+    </div>
+</section>
+
+
+{% if user.is_authenticated %}
+
+<section class="atm-tabs">
+    
+    <a href="{% url 'account_card' %}" class="atm-tab">
+        Account & Card Details
+        <span>›</span>
+    </a>
+
+    <a href="{% url 'deposit' %}" class="atm-tab">
+        Deposit
+        <span>›</span>
+    </a>
+    
+    <a href="{% url 'withdraw' %}" class="atm-tab">
+        Withdraw
+        <span>›</span>
+    </a>
+    
+    <a href="{% url 'transfer' %}" class="atm-tab">
+        Transfer
+        <span>›</span>
+    </a>
+
+
+    <a href="{% url 'transaction_history' %}" class="atm-tab">
+        Transaction History
+        <span>›</span>
+    </a>
+
+</section>
+
+{% endif %}
+
+
+<section class="info-card">
+
+    <h2>Your ATM in your pocket</h2>
+
+    <p>
+        Transfer money, pay bills, withdraw cash,
+        and manage your account securely from one place.
+    </p>
+
+</section>
+
+
+<section class="quick-help-section reveal-section">
+
+    <div class="quick-help-grid">
+
+        <div class="quick-help-card reveal-card">
+            <div class="quick-help-icon">
+                📍
+            </div>
+
+            <h3>Find us on Google</h3>
+
+            <p>
+                Quickly open our ATM location on Google Maps and get directions.
+            </p>
+
+            <a href="https://maps.google.com" target="_blank">
+                Get directions
+            </a>
+        </div>
+
+        <div class="quick-help-card reveal-card">
+            <div class="quick-help-icon">
+                🕘
+            </div>
+
+            <h3>Opening hours</h3>
+
+            <p>
+                Check service availability before using ATM banking features.
+            </p>
+
+            <a href="#">
+                View hours
+            </a>
+        </div>
+
+        <div class="quick-help-card reveal-card">
+            <div class="quick-help-icon">
+                🏦
+            </div>
+
+            <h3>ATM services</h3>
+
+            <p>
+                Deposit, withdraw, transfer money, and view transaction history.
+            </p>
+
+            <a href="{% url 'transaction_history' %}">
+                View services
+            </a>
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="market-section reveal-section">
+    <div class="market-content">
+        <h2>Start investing today</h2>
+
+        <p>
+            Discover 4,000+ stocks and ETFs, from Apple to Zoom, and take your first step toward smarter investing.
+        </p>
+
+        <a href="#" class="market-btn">
+            Try it out
+        </a>
+    </div>
+
+    <div class="market-video-wrap reveal-card">
+        <video autoplay muted loop playsinline preload="auto" class="market-video">
+            <source src="{% static 'main/videos/coins.mp4' %}" type="video/mp4">
+        </video>
+    </div>
+</section>
+
+<section class="plans-section reveal-section">
+    <div class="plans-content">
+
+        <h2>Choose your plan</h2>
+        <p class="plans-subtitle">
+            Simple, flexible banking plans designed for the way you manage money.
+        </p>
+
+        <div class="plans-grid">
+
+            <div class="plan-card reveal-card">
+                <h3>Standard</h3>
+                <span class="plan-price">Free</span>
+                <p>
+                    Essential digital banking for everyday payments, transfers,
+                    and secure account management.
+                </p>
+                <a href="{% url 'signup' %}">Get Started</a>
+            </div>
+
+            <div class="plan-card plan-middle reveal-card">
+                <h3>Premium</h3>
+                <span class="plan-price">£7.99/month</span>
+                <p>
+                    More control, higher limits, priority features,
+                    and a smoother banking experience.
+                </p>
+                <a href="{% url 'signup' %}">Go Premium</a>
+            </div>
+
+            <div class="plan-card reveal-card">
+                <h3>Ultra</h3>
+                <span class="plan-price">£24.99/month</span>
+                <p>
+                    Advanced banking benefits for global users,
+                    smart investors, and premium lifestyle access.
+                </p>
+                <a href="{% url 'signup' %}">Explore Ultra</a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="support-section reveal-section">
+
+    <h2 class="support-title">
+        Customer Support
+    </h2>
+
+    <div class="support-card reveal-card">
+
+        <div class="support-icon-box">
+            🛟
+        </div>
+
+        <div class="support-text">
+            <h3>Help and guidance</h3>
+
+            <p>
+                Looking for help? Use our support guide to find answers,
+                manage your account, and get help with your ATM services.
+            </p>
+        </div>
+
+        <a href="#" class="support-btn">
+            Help and guidance
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock content %}
