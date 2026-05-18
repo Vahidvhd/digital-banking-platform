@@ -1390,3 +1390,70 @@ input {
 }
 
 
+/* crypto navbar */
+.crypto-ticker {
+    width: 100%;
+    height: 28px;
+    overflow: hidden;
+    background: #88d2c2;
+    /* border-bottom: 1px solid #e5e5e5; */
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.crypto-ticker-track {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: max-content;
+    flex-shrink: 0;
+    animation: cryptoTickerMove 70s linear infinite;
+}
+
+.crypto-ticker:hover .crypto-ticker-track {
+    animation-play-state: paused;
+}
+
+.crypto-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    color: #111;
+    flex-shrink: 0;
+}
+
+.crypto-item strong {
+    font-weight: 800;
+}
+
+.crypto-price {
+    font-weight: 500;
+}
+
+.crypto-up {
+    color: #0a9f4d;
+    font-weight: 700;
+}
+
+.crypto-down {
+    color: #d93025;
+    font-weight: 700;
+}
+
+.crypto-loading {
+    color: #111;
+    font-size: 13px;
+    padding-left: 40px;
+}
+
+@keyframes cryptoTickerMove {
+    0% {
+        transform: translateX(100vw);
+    }
+
+    100% {
+        transform: translateX(-100%);
+    }
+}

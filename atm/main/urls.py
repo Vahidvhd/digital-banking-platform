@@ -12,4 +12,5 @@ urlpatterns = [
     path("transfer/", views.transfer_view, name="transfer"),
     path("transaction-history/", views.transaction_history_view, name="transaction_history"),
     path("chatbot-api/", views.chatbot_api, name="chatbot_api"),
+    path("crypto-prices/", views.crypto_prices_api, name="crypto_prices_api"),
 ]

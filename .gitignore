@@ -31,3 +31,8 @@ __MACOSX/
 # IDE/editor
 .vscode/
 .idea/
+
+
+# CoinMarketCap / API keys
+*.key
+secrets.py

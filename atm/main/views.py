@@ -511,3 +511,48 @@ To create an account:
     else:
         answer = "Assistant is temporarily unavailable."
     return JsonResponse({"answer": answer})
+
+
+
+
+def crypto_prices_api(request):
+    symbols = [
+        "BTC", "ETH", "BNB", "SOL", "XRP",
+        "ADA", "DOGE", "AVAX", "DOT", "TRX",
+        "LINK", "TON", "MATIC", "LTC", "BCH"
+    ]
+
+    try:
+        response = requests.get(
+            "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest",
+            headers={
+                "X-CMC_PRO_API_KEY": settings.CMC_API_KEY,
+                "Accept": "application/json",
+            },
+            params={
+                "symbol": ",".join(symbols),
+                "convert": "USD",
+            },
+            timeout=12,
+        )
+
+        data = response.json().get("data", {})
+        prices = []
+
+        for symbol in symbols:
+            item = data.get(symbol)
+            if not item:
+                continue
+
+            usd = item[0]["quote"]["USD"]
+
+            prices.append({
+                "symbol": symbol,
+                "price": usd["price"],
+                "change_24h": usd["percent_change_24h"],
+            })
+
+        return JsonResponse({"prices": prices})
+
+    except Exception:
+        return JsonResponse({"prices": []})
