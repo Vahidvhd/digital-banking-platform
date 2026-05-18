@@ -152,9 +152,9 @@
 
         if (language === "fa") {
             {% if user.is_authenticated %}
-                addBotMessage('سلام <span class="ltr-name">{{ user.username }}</span>، خوش آمدید. این یک پروژه تمرینی از بوت کمپ مکتب شریف است.<br><br>سلام، من ربات راهنمای سایت هستم. چطور می‌توانم کمکتان کنم؟<br><br>برای ارتباط مستقیم با اپراتور، عبارت «گفتگو با اپراتور» را بنویسید.', 'fa');
+                addBotMessage('<span class="ltr-name">{{ user.username }}</span> عزیز، خوش آمدید.<br>این یک پروژه تمرینی از بوت‌کمپ مکتب شریف است.<br><br>من ربات هوشمند سایت هستم.<br>چطور می‌توانم کمکتان کنم؟<br><br>برای ارتباط مستقیم با اپراتور، عبارت «گفتگو با اپراتور» را بنویسید.', 'fa');
             {% else %}
-                addBotMessage('سلام، خوش آمدید. این یک پروژه تمرینی از بوت کمپ مکتب شریف است.<br><br>سلام، من ربات راهنمای سایت هستم. لطفاً اسمتان را بگویید.<br><br>برای ارتباط مستقیم با اپراتور، عبارت «گفتگو با اپراتور» را بنویسید.', 'fa');
+                addBotMessage('لطفاً اسم خود را وارد کنید.', 'fa');
             {% endif %}
 
             document.getElementById("chatbot-input").placeholder = "پیام خود را بنویسید...";
@@ -162,9 +162,9 @@
 
         } else {
             {% if user.is_authenticated %}
-                addBotMessage('Hello {{ user.username }}, welcome. This is a practice project from the Maktab Sharif Bootcamp.<br><br>Hello, I am the website guide bot. How can I help you?<br><br>For direct contact with an operator, type “live agent”.', 'en');
+                addBotMessage('Dear {{ user.username }}, welcome.<br>This is a practice project from the Maktab Sharif Bootcamp.<br><br>I am the website smart assistant.<br>How can I help you?<br><br>To contact a live operator, type “live agent”.', 'en');
             {% else %}
-                addBotMessage('Hello, welcome. This is a practice project from the Maktab Sharif Bootcamp.<br><br>Hello, I am the website guide bot. Please tell me your name.<br><br>For direct contact with an operator, type “live agent”.', 'en');
+                addBotMessage('Please enter your name.', 'en');
             {% endif %}
 
             document.getElementById("chatbot-input").placeholder = "Type your message...";
@@ -285,8 +285,10 @@
 
         const lowerMessage = message.toLowerCase();
 
+        // اول: ارتباط با اپراتور، قبل از گرفتن اسم و قبل از ارسال به AI
         if (
             lowerMessage.includes("live agent") ||
+            lowerMessage.includes("operator") ||
             message.includes("گفتگو با اپراتور") ||
             message.includes("چت با اپراتور") ||
             message.includes("اپراتور")
@@ -301,11 +303,11 @@
             let languageClass;
 
             if (selectedChatLanguage === "fa") {
-                waitingText = " در حال اتصال به اپراتور، لطفاً صبر کنید";
+                waitingText = "در حال اتصال به اپراتور، لطفاً صبر کنید";
                 redirectText = "در حال انتقال به گفت‌وگوی مستقیم در بله";
                 languageClass = "rtl-message";
             } else {
-                waitingText = "Connecting you to a live operator, please wait ";
+                waitingText = "Connecting you to a live operator, please wait";
                 redirectText = "Redirecting you to Bale live chat";
                 languageClass = "ltr-message";
             }
@@ -345,6 +347,23 @@
             return;
         }
 
+        // دوم: اگر کاربر لاگین نیست، اولین پیامش را اسم بگیر
+        if (!isLoggedIn && !sessionStorage.getItem("guest_name_" + selectedChatLanguage)) {
+            addUserMessage(message);
+            input.value = "";
+
+            sessionStorage.setItem("guest_name_" + selectedChatLanguage, message);
+
+            if (selectedChatLanguage === "fa") {
+                addBotMessage(`${message} عزیز، خوش آمدید.<br>این یک پروژه تمرینی از بوت‌کمپ مکتب شریف است.<br><br>من ربات هوشمند سایت هستم.<br>چطور می‌توانم کمکتان کنم؟<br><br>برای ارتباط مستقیم با اپراتور، عبارت «گفتگو با اپراتور» را بنویسید.`, "fa");
+            } else {
+                addBotMessage(`Dear ${message}, welcome.<br>This is a practice project from the Maktab Sharif Bootcamp.<br><br>I am the website smart assistant.<br>How can I help you?<br><br>To contact a live operator, type “live agent”.`, "en");
+            }
+
+            return;
+        }
+
+        // سوم: اگر اپراتور نبود و اسم هم قبلاً گرفته شده بود، پیام را بفرست به AI
         addUserMessage(message);
         input.value = "";
 
@@ -360,10 +379,15 @@
         })
         .then(response => response.json())
         .then(data => {
-            addBotMessage(data.answer);
+            addBotMessage(data.answer, selectedChatLanguage);
         })
         .catch(error => {
-            addBotMessage("Error connecting to assistant.");
+            addBotMessage(
+                selectedChatLanguage === "fa"
+                    ? "خطا در اتصال به دستیار."
+                    : "Error connecting to assistant.",
+                selectedChatLanguage
+            );
         });
     }
     loadChatHistory();
