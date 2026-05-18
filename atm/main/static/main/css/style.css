@@ -1403,11 +1403,13 @@ input {
 }
 
 .crypto-ticker-track {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 18px;
     width: max-content;
     flex-shrink: 0;
+    white-space: nowrap;
+    flex-wrap: nowrap;
     animation: cryptoTickerMove 70s linear infinite;
 }
 
@@ -1422,6 +1424,7 @@ input {
     font-size: 14px;
     color: #111;
     flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .crypto-item strong {
